@@ -2,7 +2,7 @@
   "name": "openstation-docs",
   "private": true,
   "version": "1.0.0",
-  "description": "A searchable user and developer field manual for OpenStation.",
+  "description": "Documentation for people who use and build for OpenStation.",
   "license": "GPL-2.0-or-later",
   "homepage": "https://openstation-docs.view.fast/",
   "repository": {

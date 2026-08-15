@@ -1,58 +1,72 @@
 # Troubleshooting
 
-Start with the smallest boundary that could be wrong: user opt-in, shell boot, registration payload, bundle load, window lifecycle, REST permission, or saved state. Reloading until the bug becomes shy is not a diagnostic plan.
+Start with a reload, then work through the section that matches what you see. If you contact a site administrator or plugin author, include the screen you were opening, what you expected, and what happened instead.
 
 ## OpenStation does not appear
 
-1. Confirm WordPress 6.0+ and PHP 7.4+.
-2. Confirm the plugin is active.
-3. Visit `/openstation/` while logged in; this is the canonical opt-in portal.
-4. Check whether `openstation_mode_enabled` or portal filters disable it for the user.
-5. Use the admin-bar desktop toggle.
-6. Check browser console and WordPress debug logs for a failed shell bundle.
+1. Confirm the site uses WordPress 6.0 or newer and PHP 7.4 or newer.
+2. Confirm **OpenStation** is active on the Plugins screen.
+3. While signed in, visit `/openstation/` on your site.
+4. Try the desktop toggle on the right side of the WordPress admin bar.
+5. Ask a site administrator whether OpenStation has been disabled for your account.
 
-## A window is off-screen or missing
+If the shell still does not load, an administrator can check the browser console and WordPress debug log for a failed script bundle.
 
-Viewport shrinking should clamp restored geometry. Try Overview, Arrange → Cascade, or reopen the dock item. If a native window no longer registers because its plugin is inactive, restore cannot recreate its content.
+## A window is missing or off-screen
 
-## A plugin screen looks wrong inside a window
+Open **Overview**, then try **Arrange → Cascade**. You can also reopen the item from the dock.
 
-OpenStation's compatibility layer has three levels: CSS variable rebinds, runtime offset neutralizers, and targeted overrides. The fix should describe the plugin's actual DOM behavior, stay scoped to chromeless mode, and include a regression test. Read [Plugin compatibility](../repo/plugin-compat-layer.md).
+OpenStation normally adjusts saved positions when you move to a smaller display. A window supplied by a plugin cannot be restored while that plugin is inactive.
 
-## A registration appears only after reload
+## A plugin screen looks wrong in its window
 
-Check whether the surface has a server registration function and a live-refresh payload key. Script-backed definitions must publish an `owner` or server script metadata so deactivation can unregister them. Palettes remain a known JS-only exception.
+First, update OpenStation and the affected plugin. Check whether the screen works in standard WordPress admin. If it does, report the issue with the plugin name, version, browser, and a screenshot.
 
-## A multi-bundle feature has two different states
+Plugin authors can use [Plugin compatibility](../repo/plugin-compat-layer.md) to fix layout offsets and styles without changing the screen outside OpenStation.
 
-Module state was probably compiled into each bundle. Replace the singleton with `wp.os.createSharedStore()` using the same stable key in every bundle.
+## A new extension appears only after a reload
 
-## A window spinner never stops
+Reload the desktop after activating an extension. Most registered items update while OpenStation is running, but command palettes currently need a full reload.
 
-Route HTTP through `wp.os.fetch()` or the internal `trackedFetch()` and attribute it to the correct `windowId`. Mark native windows ready through their render context. Raw `fetch()` bypasses the activity bus and is rejected by lint unless a narrow exception is documented.
+## A window keeps showing a loading spinner
 
-## A confirmation looks like a browser alert
+Reload once and try opening the screen from the dock again. If only one plugin screen is affected, the plugin may not be reporting its network activity or ready state to OpenStation.
 
-Use `wp.os.confirm()` or `osConfirm()`. Browser `confirm`, `alert`, and `prompt` are intentionally disallowed in shell code.
+For plugin authors: send HTTP requests through `wp.os.fetch()` (or the internal `trackedFetch()`) with the correct window ID. Native windows must report that they are ready through their render context. See [JavaScript reference](../repo/javascript-reference.md).
 
-## A desktop theme token does nothing
+## A browser-style alert appears
 
-Check whether the component declares the public token on its bare `:host`. That prevents inherited theme and palette values from reaching the element. Public values should be read into a private alias with a `var()` fallback.
+An extension may be using the browser's built-in dialog instead of OpenStation's dialog. The action may still work, but the extension should be updated.
 
-Also verify the manifest token name, value grammar, asset path, and slot spelling. Unknown values may be rejected and fall back rather than producing a dramatic error dialog.
+Plugin authors should use `wp.os.confirm()` or `osConfirm()`. Browser `confirm`, `alert`, and `prompt` are intentionally disallowed in shell code.
 
-## The AI assistant is unavailable
+## A desktop theme setting has no effect
 
-- The desktop does not require AI.
-- On WordPress 7.0+, configure a provider under Settings → Connectors.
-- Confirm the current user enabled the assistant.
-- Confirm the provider is available and permissions allow the requested tool.
-- Inspect AI observability actions using the shared request ID rather than logging secrets or full private content.
+Check the theme's installation instructions and confirm that the package supports your OpenStation version. Try switching to the default theme and back. An invalid or unknown value may fall back quietly instead of showing an error.
 
-## PHP tests will not start
+Theme authors should verify the token name, allowed value, asset path, and slot spelling. Public component tokens must be declared so inherited theme and palette values can reach them. See [Desktop themes](../repo/desktop-themes.md).
 
-The test and QA stacks require Docker. Use Node 24, then start the dedicated test environment with `npm run env:start:tests`. It uses port 8891 and `.wp-env.tests.json`; manual QA uses port 8890 and `.wp-env.json`.
+## The optional assistant is unavailable
 
-## The editor-preview regression cannot run
+- OpenStation works without an assistant.
+- On WordPress 7.0 or newer, a compatible provider must be configured under **Settings → Connectors**.
+- The current user must enable the assistant.
+- The selected provider must be available, and site permissions must allow the requested action.
 
-That Puppeteer test expects a separate WordPress development site on port 8889, OpenStation enabled for `admin`, and a viewable product post. It is intentionally outside jsdom because the bug depends on real WordPress autosave and TinyMCE timing. See [Editor-preview browser regression](../repo/editor-preview-regression.md).
+Before sending a request, review which provider is selected and what site content the enabled tools may access. Administrators diagnosing a failed request should use the shared request ID in the observability actions. Logs should not contain secrets or full private content.
+
+See [Optional assistant features](./optional-ai.md) for the plain-language privacy and availability notes.
+
+## Help for contributors
+
+### PHP tests will not start
+
+The test and quality-check environments require Docker. Use Node 24, start Docker, then run `npm run env:start:tests`. The test environment uses port 8891 and `.wp-env.tests.json`; manual quality checks use port 8890 and `.wp-env.json`.
+
+### The editor-preview regression will not run
+
+The Puppeteer regression expects a separate WordPress development site on port 8889, OpenStation enabled for the `admin` user, and a product post that can be viewed. It runs outside the normal JavaScript test environment because the issue depends on real WordPress autosave and TinyMCE timing. See [Editor-preview browser regression](../repo/editor-preview-regression.md).
+
+### A feature has different state in two bundles
+
+Module state may have been compiled separately into each bundle. Use `wp.os.createSharedStore()` with the same stable key in every bundle. The builder docs explain the shared-store contract.

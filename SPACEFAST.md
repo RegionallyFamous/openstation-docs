@@ -1,6 +1,6 @@
-# Deploying the OpenStation Field Manual to Spacefast
+# Deploying OpenStation Docs to Spacefast
 
-This project is a plain static Vite site. Spacefast should publish the generated `dist/` directory—not the repository root and not `src/`.
+This project is a plain static Vite site. Spacefast should publish the generated `dist/` directory. Do not publish the repository root or `src/`.
 
 The current production site is [https://openstation-docs.view.fast/](https://openstation-docs.view.fast/). This working copy is linked to Spacefast space `openstation-docs`, so the normal publish command updates that space instead of creating another one.
 
@@ -29,7 +29,7 @@ sf publish ./dist
 
 The site uses URLs such as `/#/docs/guides/product-tour`. Because the document route lives after the hash, the browser always requests `/`; no SPA catch-all or `_redirects` rule is required.
 
-`public/_headers` is copied to the root of `dist/` during the build. It defines security headers plus long-lived caching for immutable font, image, and hashed JavaScript assets. HTML stays revalidatable so a new manual does not remain trapped behind yesterday's cache like a very small, very technical ghost.
+`public/_headers` is copied to the root of `dist/` during the build. It defines security headers plus long-lived caching for immutable font, image, and hashed JavaScript assets. HTML stays revalidatable so a new release is not held behind an older cached page.
 
 ## Release checklist
 

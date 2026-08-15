@@ -1,45 +1,43 @@
-# Personalize the station
+# Make OpenStation yours
 
-OpenStation's interface is deliberately personal without confusing appearance with content. Preferences are per user; site-wide registrations and installed theme packages remain shared resources.
+OpenStation preferences belong to your WordPress account. You can change the desktop without changing the site for anyone else.
 
 ## Appearance
 
-Open **System → Appearance** to change:
+Open **System → Appearance** to choose:
 
-- accent color, including a custom gradient;
-- wallpaper, including built-in scenes and suitable Media Library images;
-- dock size and placement;
-- layout mode;
-- default startup window and other window preferences.
+- an accent color or custom gradient;
+- a built-in wallpaper or a suitable image from the Media Library;
+- the dock's size and position;
+- a layout mode;
+- startup and window preferences.
 
-Changes apply immediately. The authoritative preference snapshot lives in `desktop_mode_os_settings` user meta and syncs through `/wp-json/desktop-mode/v1/os-settings`. A full browser copy is kept in `localStorage` as a fast read cache, but the server snapshot outranks it at boot so another device's changes are respected.
-
-There is no multi-device conflict protocol: two sessions editing the same field are last-write-wins.
+Changes appear right away. Most settings are saved to your account and restored on another device. If two sessions change the same setting at about the same time, the most recent save wins.
 
 ## Desktop themes
 
-Desktop themes restyle the whole shell with tokens, fonts, wallpapers, semantic icon roles, and textures. They are not the same thing as per-window themes.
+A desktop theme can change fonts, wallpaper, icons, textures, and the colors used throughout the shell. It is different from a theme applied to one window.
 
-Theme ZIPs are installed by users with `manage_options` by default. Activation is per user. A manifest can recommend settings, but those recommendations are not silently forced forever.
+Installing a theme ZIP normally requires the `manage_options` capability. Once a theme is installed on the site, each user can decide whether to activate it. A theme may recommend settings, but choosing it does not permanently lock those settings.
 
-The built-in **Desktop Mode (Legacy)** theme is a frozen snapshot of the pre-brand appearance. It is not regenerated when current defaults change. That is the point: choosing Legacy should keep choosing Legacy.
+The built-in **Desktop Mode (Legacy)** theme preserves the older appearance. It is intentionally kept as a snapshot, so it will not pick up every later design change.
 
-Read [Desktop themes](../repo/desktop-themes.md) before authoring or distributing a package. The manifest has strict field, size, font, icon, texture, and value-grammar limits.
+If you want to create or distribute a theme, switch to the builder guide: [Desktop themes](../repo/desktop-themes.md). It includes the package format, asset limits, and validation rules.
 
 ## Wallpapers
 
-Wallpapers can be CSS presets, media images, or canvas/WebGL scenes. Dynamic scenes can publish collision surfaces so snow, Mio, and other effects understand where windows and widgets are.
+Wallpapers can be simple color and CSS presets, images from the Media Library, or animated scenes. Animated scenes should pause when hidden, which helps avoid unnecessary work in the background.
 
-Third-party scenes should suspend expensive work when hidden. The public wallpaper layer exposes ref-counted `suspend()` and `resume()` controls; games use this to pause the background without demanding every wallpaper implement a game-specific trick.
+Some scenes can react to windows and widgets. If motion is distracting, turn on reduced motion in your operating system. OpenStation keeps the visual style while stopping tilt and drift effects that support that setting.
 
 ## Widgets and apps
 
-The widget picker controls desktop cards such as the clock, notes, drafts, recent comments, stats, views, focus timer, and extension-provided widgets. Some are draggable or resizable outside the widget column. Geometry is device-local unless a specific widget documents server persistence.
+The widget picker includes cards such as clock, notes, drafts, recent comments, statistics, site views, and a focus timer. Extensions can add their own widgets. Some can be moved or resized outside the widget column.
 
-**Apps & Plugins** also controls system tiles and optional features such as Mio. Hiding an entry removes the launcher, not the plugin's underlying data.
+Most OpenStation preferences follow your account. Some widget positions and sizes are stored on the current device, so a second computer may use a different arrangement.
 
-## The holographic layer
+Use **Apps & Plugins** to manage launcher entries and optional features, including Mio. Hiding a launcher does not delete the feature's data or deactivate its plugin.
 
-The mesh is an identity moment, not a skin for every control. Normal form controls use the flat accent. Hero controls can opt into the shared holographic fragments in `src/ui/holo.ts`. Reduced motion stops tilt and drift but keeps the visual state.
+## A note on visual effects
 
-If everything glows, nothing is the button. The codebase has tests for this, which is a delightful sentence to be able to write.
+The holographic treatment is reserved for accents and a few prominent controls. Regular form fields stay flatter and easier to read. Reduced motion removes movement from those effects without hiding their selected or active state.

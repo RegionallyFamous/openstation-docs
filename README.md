@@ -1,10 +1,12 @@
-# OpenStation Field Manual
+# OpenStation Docs
 
-A static, searchable documentation site for [OpenStation](https://github.com/WordPress/openstation), audited against repository commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` (version 1.1.0) on August 15, 2026.
+A static, searchable documentation site for people who use and build for [OpenStation](https://github.com/WordPress/openstation). The current content was checked against repository commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` (version 1.1.0) on August 15, 2026.
 
 **Live site:** [openstation-docs.view.fast](https://openstation-docs.view.fast/)
 
 The site combines a task-oriented field guide with the repository's full documentation library: user workflows, setup, architecture, APIs, hooks, components, protocols, examples, migrations, test guidance, and internal plans. Product screenshots came from the live WordPress Playground demo and the design follows the visual language of openstation.me.
+
+Writing and interface copy follow the two-audience, plain-language rules in [EDITORIAL.md](./EDITORIAL.md).
 
 ## Run locally
 
@@ -44,7 +46,7 @@ See [SPACEFAST.md](./SPACEFAST.md) for first-time CLI setup, headers, routing, a
 - Self-hosted Geist and Geist Mono fonts; no font CDN dependency.
 - `public/_headers` supplies Spacefast-compatible security and cache headers.
 
-The generated `dist/` folder is disposable: change source files, rebuild, and publish the new result. Tiny static-site astronaut helmet on; production database helmet off.
+The generated `dist/` folder is disposable. Change the source files, rebuild, and publish the new result.
 
 ## License
 

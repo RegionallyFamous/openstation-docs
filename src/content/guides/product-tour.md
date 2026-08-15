@@ -1,50 +1,47 @@
 # Product tour
 
-OpenStation keeps WordPress screens recognizable while changing how they coexist. The screenshots below were captured while exercising the live Playground demo on August 15, 2026. They are runtime evidence from the published demo, not static design comps; the repository may move ahead between releases.
+OpenStation keeps familiar WordPress screens and lets you use several of them side by side. These screenshots were captured from the live Playground demo on August 15, 2026. The demo may be a release behind the repository, so small details can change.
 
-## The desktop shell
+## The desktop
 
-![OpenStation dashboard window with dock, taskbar, clock, wallpaper, and assistant](/screenshots/openstation-dashboard.png)
+![OpenStation dashboard window with dock, taskbar, clock, wallpaper, and optional companion](/screenshots/openstation-dashboard.png)
 
-The shell is a fixed workspace layered over wp-admin. It contains the wallpaper, dock, taskbar, widgets, desktop icons, window stack, optional Mio companion, and global overlays such as the command palette and notifications.
+The desktop holds your wallpaper, dock, taskbar, widgets, icons, and open windows. It also provides shared tools such as Overview, notifications, and the command palette.
 
-The Dashboard above is still the WordPress Dashboard. Its Screen Options, Help, links, forms, and plugins keep running inside a same-origin chromeless iframe.
+The Dashboard in the screenshot is the regular WordPress Dashboard. Screen Options, Help, links, forms, and plugin screens continue to work inside their windows.
 
-## More than one thing at a time
+## Work with several screens
 
 ![Dashboard, Posts, and Media open as separate windows](/screenshots/openstation-multi-window.png)
 
-The dock can open multiple admin screens without replacing the current page. Windows can be dragged, resized, cascaded, tiled, snapped, minimized, maximized, made fullscreen, or detached to a new browser tab or supported desktop host.
+Opening something from the dock does not have to replace the screen you were using. You can keep Posts, Media, and the Dashboard open together, then drag, resize, minimize, maximize, tile, or snap their windows.
 
-There are two implementation paths:
+You can also detach a window into a browser tab or a supported desktop host. This is useful when one screen needs its own monitor or a little less company.
 
-- **iframe windows** wrap existing admin screens with the chromeless bridge;
-- **native windows** render directly in the shell and use OpenStation's DOM-based lifecycle contract.
+Some windows contain existing WordPress admin pages. Others are built directly for OpenStation. You use the same basic controls either way. Developers who need the distinction can read [Architecture](../repo/architecture.md) and [Native windows](../repo/examples/native-windows.md).
 
-Users do not need to care which path a screen uses. Plugin authors very much do; see [Architecture](../repo/architecture.md) and [Native windows](../repo/examples/native-windows.md).
-
-## Spaces overview
+## Organize work with Spaces
 
 ![OpenStation Overview showing three windows and one virtual desktop](/screenshots/openstation-spaces-overview.png)
 
-Overview zooms the current workspace out into a navigable map. The top switcher creates, names, selects, and closes Spaces. Each Space has its own window set, while the shell, dock, wallpaper, and user preferences remain shared.
+Overview shows the windows in your current Space and lets you create, name, switch, or close Spaces. Each Space keeps its own set of windows. Your dock, wallpaper, and personal preferences stay the same.
 
-A writing Space can hold the editor and Media Library. A moderation Space can hold Comments and Users. A third can be called “plugin archaeology” and we will all agree not to ask follow-up questions.
+You might keep the editor and Media Library in one Space, Comments and Users in another, and site maintenance in a third. Names are up to you. “Miscellaneous” is allowed, although experience suggests it is a long-term commitment.
 
-## OpenStation Preferences
+## Set up the interface
 
 ![OpenStation Preferences appearance panel](/screenshots/openstation-preferences.png)
 
-Preferences is a native window. Its sections cover Appearance, desktop themes, windows, apps and plugins, features, components, file associations, and About. Most preferences sync to user meta and use browser storage only as a fast read cache; the server snapshot wins at the next boot.
+OpenStation Preferences includes appearance, desktop themes, window behavior, apps and plugins, optional features, components, file associations, and version information. Most preferences follow your WordPress account, so they can be restored when you sign in on another device. A few items, such as some widget positions, stay with the current device.
 
-## Useful surfaces you might miss
+## Features worth knowing about
 
-- **Command palette:** press Cmd+K or Ctrl+K. Plugins can register commands and palettes. The optional AI assistant uses the same global entry point.
-- **Taskbar:** shows open windows separately from dock launchers.
-- **Widgets:** clock, drafts, comments, post stats, site views, notes, focus timer, and extension widgets.
-- **WP Explorer:** a native content browser that understands posts, pages, media, users, terms, WooCommerce entities, related records, previews, and plugin-defined entity kinds.
-- **Desktop files:** shortcuts, folders, sharing, file associations, real uploads, host-OS drops, and a Trash.
-- **Games:** opt-in framework with a library, scoreboards, challenges, playtime, Inkfall, and Alphabet Soup.
-- **Mio:** optional soft-body station resident. Part companion, part collision test, entirely off by default.
+- **Command palette:** press Cmd+K on macOS or Ctrl+K on Windows and Linux to search available actions. Optional assistant features, when enabled and configured, also use this area.
+- **Taskbar:** shows windows that are currently open. This is separate from the dock, which launches them.
+- **Widgets:** includes clock, drafts, comments, post statistics, site views, notes, and a focus timer. Extensions can add more.
+- **WP Explorer:** browses posts, pages, media, users, terms, WooCommerce records, and other supported content.
+- **Desktop files:** supports shortcuts, folders, file associations, uploads, sharing, and Trash. Uploaded-file storage is still experimental; read [Files, folders, and collaboration](./files-and-collaboration.md) before relying on it for important files.
+- **Games:** an optional framework with a library, scoreboards, challenges, and playtime tracking.
+- **Mio:** an optional desktop companion. It is off by default and can be managed in Preferences.
 
-Next: [Windows, dock, and Spaces](./windows-and-spaces.md).
+Next: [Windows, the dock, and Spaces](./windows-and-spaces.md).

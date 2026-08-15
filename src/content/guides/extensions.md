@@ -1,36 +1,40 @@
-# Apps and extensions
+# Build apps and extensions
 
-OpenStation's core is a framework as much as a product. Bundled extensions prove the public APIs against real applications with different lifecycle, storage, security, and performance needs.
+If you want to add something to OpenStation, start here. The bundled extensions are useful examples because they exercise the same public APIs available to other WordPress plugins. Between them, they cover windows, storage, permissions, live registration, deferred loading, and desktop-host integration.
 
-## Bundled extensions
+## Learn from the bundled extensions
 
 ### Code Editor
 
-A Monaco-backed native window for browsing and editing files under `wp-content`. Editing requires `edit_plugins` and is disabled when `DISALLOW_FILE_EDIT` is set. Treat it like WordPress's own file-edit authority: useful locally, serious in production.
+The Code Editor is a Monaco-backed native window for browsing and editing files under `wp-content`. A user needs the `edit_plugins` capability to make changes, and editing is disabled when `DISALLOW_FILE_EDIT` is set.
+
+Give this extension the same care you would give WordPress's built-in file editor. It is handy on a local site and deserves serious access controls in production.
 
 ### Cron Manager
 
-A native WP-Cron browser for editing, deleting, and running events. It requires `manage_options`.
+Cron Manager is a native WP-Cron browser. It can edit, delete, and run events, so access requires `manage_options`.
 
 ### SOL Inbound Monologue
 
-An AIM-era, inbound-only RSS and Atom reader with a movable buddy-list widget, native conversation window, per-user subscriptions, unread state, safe server-side feed discovery, and optional synthesized chimes. The name is doing several jobs and doing them proudly.
+SOL Inbound Monologue is an inbound-only RSS and Atom reader inspired by AIM. It has a movable buddy-list widget, a native conversation window, per-user subscriptions, unread state, safe server-side feed discovery, and optional synthesized chimes. Its implementation is a good reference for an extension that spans UI, remote content, and user-specific state.
 
 ### Popup Siege
 
-A 90-second Breakout-style archive rescue game with leaderboards, playtime, challenges, and a bundle loaded only on first play.
+Popup Siege is a 90-second, Breakout-style archive rescue game. It includes leaderboards, playtime, and challenges. Its bundle is not loaded until the user starts the first game, which makes it the example to follow for deferred game code.
 
 ### phpMyAdmin
 
-Registers only when `wp_get_environment_type()` is `local`. The bundled phpMyAdmin uses `auth_type=config` and WordPress database credentials. Its `manage_options` check hides the shortcut but does not protect the underlying phpMyAdmin URL. Do not expose this extension on a public environment.
+The phpMyAdmin extension registers only when `wp_get_environment_type()` returns `local`. The bundled instance uses `auth_type=config` with the WordPress database credentials.
+
+There is an important security limit here: the `manage_options` check hides the OpenStation shortcut, but it does not protect the underlying phpMyAdmin URL. Never expose this extension on a public environment.
 
 ### Electron adapter
 
-Lets a supported OpenStation desktop host detach windows into real OS windows. It adds nothing to ordinary browser use and follows the [Native Desktop Host](../repo/desktop-host.md) contract.
+The Electron adapter lets a supported OpenStation desktop host detach windows into real operating-system windows. It does not affect ordinary browser sessions. If you are building a compatible host, follow the [Native Desktop Host](../repo/desktop-host.md) contract.
 
-## What plugins can register
+## What a plugin can register
 
-Public PHP and JavaScript registries cover:
+The public PHP and JavaScript registries cover:
 
 - native windows and tabs;
 - dock items, badges, decorators, and rail renderers;
@@ -42,14 +46,16 @@ Public PHP and JavaScript registries cover:
 - games, scoreboards, challenges, and playtime;
 - OAuth relays, notifications, PWA affordances, presence, activity, and shared stores.
 
-Start at the [API index](../repo/api-index.md). Use one of the [recipes](../repo/examples/README.md) before inventing a new integration pattern.
+The [API index](../repo/api-index.md) shows the complete public surface and its stability labels. Pick the closest [working recipe](../repo/examples/README.md) before designing an integration from scratch.
 
-## Live activation
+## Registrations can update while OpenStation is running
 
-Many registries refresh after plugin install, activation, or deactivation without an F5. PHP captures a fresh payload in real admin context and the shell reconciles server registrations. Scripts then publish full client definitions where needed.
+Many registries refresh after a plugin is installed, activated, or deactivated, so the user usually does not need to reload the page. PHP captures a new registration payload in a real admin context, then the shell reconciles it with what is already running. When a registration needs JavaScript, its script publishes the full client-side definition.
 
-Commands, settings tabs, dock renderers, window chrome, widgets, wallpapers, games, and themes each use a documented variation of this pattern. Palettes remain a JS-only gap and may require a reload after a new plugin is activated.
+Commands, settings tabs, dock renderers, window chrome, widgets, wallpapers, games, and themes each use a documented version of this pattern. Palettes are the current exception: they remain JavaScript-only and may require a reload after a new plugin is activated.
 
-## Multi-bundle state
+## Share state across bundles explicitly
 
-OpenStation compiles features into separate IIFE bundles. Module-level singleton state is duplicated when two bundles import the same source. Use `wp.os.createSharedStore()` (or the internal helper) for any state that must be shared across bundles. This rule exists because the alternative already ate days of debugging; please let it remain a historical anecdote.
+OpenStation builds features as separate IIFE bundles. If two bundles import the same module, each bundle gets its own copy of that module-level singleton state.
+
+Use `wp.os.createSharedStore()` or the corresponding internal helper for state that must be shared across bundles. If you skip this step, two perfectly healthy bundles can disagree about the same session. That is an unusually creative way to spend a debugging afternoon.

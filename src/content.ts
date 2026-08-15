@@ -1,6 +1,7 @@
 import GithubSlugger from 'github-slugger';
 
 export type DocKind = 'guide' | 'reference' | 'recipe' | 'migration' | 'internal';
+export type DocAudience = 'user' | 'builder';
 
 export type DocRecord = {
 	slug: string;
@@ -8,6 +9,7 @@ export type DocRecord = {
 	description: string;
 	content: string;
 	kind: DocKind;
+	audience: DocAudience;
 	section: string;
 	searchText: string;
 	headings: Array< { depth: number; text: string; id: string } >;
@@ -26,14 +28,27 @@ const guideOrder = [
 	'windows-and-spaces',
 	'personalize',
 	'files-and-collaboration',
-	'ai-and-agents',
+	'optional-ai',
 	'extensions',
 	'system-overview',
+	'ai-and-agents',
 	'caveats',
 	'troubleshooting',
 	'testing',
 	'contributing',
 ];
+
+const userGuideSections = new Map( [
+	[ 'welcome', 'Getting started' ],
+	[ 'install-and-first-run', 'Getting started' ],
+	[ 'product-tour', 'Getting started' ],
+	[ 'windows-and-spaces', 'Everyday use' ],
+	[ 'personalize', 'Everyday use' ],
+	[ 'files-and-collaboration', 'Everyday use' ],
+	[ 'optional-ai', 'Everyday use' ],
+	[ 'caveats', 'Help & troubleshooting' ],
+	[ 'troubleshooting', 'Help & troubleshooting' ],
+] );
 
 const pinnedReferenceOrder = [
 	'getting-started',
@@ -95,12 +110,18 @@ function headingsFrom( content: string ) {
 		} );
 }
 
-function classify( slug: string ): Pick< DocRecord, 'kind' | 'section' > {
-	if ( slug.startsWith( 'guides/' ) ) return { kind: 'guide', section: 'Field guide' };
-	if ( slug.startsWith( 'repo/examples/' ) ) return { kind: 'recipe', section: 'Recipes' };
-	if ( slug.startsWith( 'repo/plans/' ) ) return { kind: 'internal', section: 'Plans & internals' };
-	if ( slug.includes( '/migration-' ) ) return { kind: 'migration', section: 'Migration notes' };
-	return { kind: 'reference', section: 'Developer reference' };
+function classify( slug: string ): Pick< DocRecord, 'kind' | 'audience' | 'section' > {
+	if ( slug.startsWith( 'guides/' ) ) {
+		const guideSlug = slug.replace( 'guides/', '' );
+		const userSection = userGuideSections.get( guideSlug );
+		return userSection
+			? { kind: 'guide', audience: 'user', section: userSection }
+			: { kind: 'guide', audience: 'builder', section: 'Builder guide' };
+	}
+	if ( slug.startsWith( 'repo/examples/' ) ) return { kind: 'recipe', audience: 'builder', section: 'Recipes' };
+	if ( slug.startsWith( 'repo/plans/' ) ) return { kind: 'internal', audience: 'builder', section: 'Project internals' };
+	if ( slug.includes( '/migration-' ) ) return { kind: 'migration', audience: 'builder', section: 'Migration notes' };
+	return { kind: 'reference', audience: 'builder', section: 'API & reference' };
 }
 
 export const docs: DocRecord[] = Object.entries( modules ).map( ( [ path, content ] ) => {
@@ -115,7 +136,7 @@ export const docs: DocRecord[] = Object.entries( modules ).map( ( [ path, conten
 		headings: headingsFrom( content ),
 	};
 } ).sort( ( a, b ) => {
-	const sectionOrder = [ 'Field guide', 'Developer reference', 'Recipes', 'Migration notes', 'Plans & internals' ];
+	const sectionOrder = [ 'Getting started', 'Everyday use', 'Help & troubleshooting', 'Builder guide', 'API & reference', 'Recipes', 'Migration notes', 'Project internals' ];
 	const sectionDifference = sectionOrder.indexOf( a.section ) - sectionOrder.indexOf( b.section );
 	if ( sectionDifference ) return sectionDifference;
 	if ( a.kind === 'guide' && b.kind === 'guide' ) {
@@ -153,6 +174,24 @@ export function resolveMarkdownHref( currentSlug: string, href = '' ) {
 	return docBySlug.has( resolved ) ? hrefFor( resolved, rawHash ? `#${ rawHash }` : '' ) : href;
 }
 
-export const navSections = [ 'Field guide', 'Developer reference', 'Recipes', 'Migration notes', 'Plans & internals' ]
-	.map( ( name ) => ( { name, docs: docs.filter( ( doc ) => doc.section === name ) } ) )
-	.filter( ( section ) => section.docs.length );
+const navigation = [
+	{
+		audience: 'user' as const,
+		name: 'Use OpenStation',
+		description: 'Setup, daily work, and help',
+		sections: [ 'Getting started', 'Everyday use', 'Help & troubleshooting' ],
+	},
+	{
+		audience: 'builder' as const,
+		name: 'Build for OpenStation',
+		description: 'Development, APIs, and examples',
+		sections: [ 'Builder guide', 'API & reference', 'Recipes', 'Migration notes', 'Project internals' ],
+	},
+];
+
+export const navGroups = navigation.map( ( group ) => ( {
+	...group,
+	sections: group.sections
+		.map( ( name ) => ( { name, docs: docs.filter( ( doc ) => doc.section === name ) } ) )
+		.filter( ( section ) => section.docs.length ),
+} ) );

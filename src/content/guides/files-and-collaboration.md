@@ -1,49 +1,50 @@
-# Files, folders, and collaboration
+# Files, folders, and sharing
 
-The desktop file system began as references and now also supports real uploaded files. The distinction matters because references and bytes have different ownership, sharing, deletion, and backup behavior.
+OpenStation can place shortcuts and uploaded files on the desktop. They may look similar, but deleting them can have very different results.
 
-## Shortcuts and references
+## Shortcuts
 
-Desktop files can point to WordPress entities, admin screens, external URLs, registered native windows, and plugin-defined file types. A placement is not a copy of its target. Moving or deleting a shortcut does not delete the post, user, media item, or URL behind it.
+A desktop shortcut can point to a post, page, media item, user, admin screen, web address, or an item supplied by a plugin. The shortcut is only a reference. Moving it or sending it to Trash does not delete the thing it opens.
 
-File openers form an association layer. Built-in openers handle known types; plugins can register more; users can choose associations. Resolution falls through registered preference, type default, and system behavior.
+OpenStation chooses how to open each kind of item through file associations. You can change an association when more than one suitable app is available.
 
-## Real uploads
+## Uploaded files
 
-Real file storage is experimental. Users can upload individual files or folder trees into per-user storage. Bytes are stored under `uploads/os-files/<user_id>/` with extensionless UUID disk names, while hierarchy, display names, placements, and shares live in custom tables.
+Uploaded-file storage is experimental. You can upload a file or folder tree into storage assigned to your WordPress account. These are real file bytes, not shortcuts.
 
-Important boundaries:
+Keep these boundaries in mind:
 
-- WordPress MIME policy and an executable denylist apply at intake.
-- Downloads are PHP-gated and forced as attachments.
-- Apache protection ships in the directory; nginx needs the documented `deny all` rule because nginx ignores `.htaccess`.
-- Folder ZIP downloads require `ZipArchive`.
-- Uploads are owner-locked. Folder collaborators do not gain move, rename, trash, or replace authority over another user's stored file.
-- Purging the owner's final placement deletes the bytes, metadata, shares, and recipient placements. This is the deliberate exception to “references are not copies.”
+- WordPress file-type rules apply, and executable file types are blocked.
+- Downloads go through WordPress permission checks and are sent as attachments.
+- You control files you own. Access to a shared folder does not automatically let another person rename, move, replace, or delete your stored files.
+- Deleting your final placement of an uploaded file permanently removes its bytes, metadata, shares, and placements for recipients.
+- Downloading a folder as a ZIP requires the server's `ZipArchive` extension.
+- On nginx servers, an administrator must add the documented protection rule for the OpenStation upload directory. nginx does not use the included `.htaccess` file.
 
-Read the complete [Files on the Desktop](../repo/files-on-desktop.md) contract before changing storage or openers.
+Because this feature is experimental, include its storage directory and database tables in any backup plan. Site administrators and developers can find the storage contract in [Files on the Desktop](../repo/files-on-desktop.md).
 
 ## Drag and drop
 
-The shell coordinates drag payloads across native content, iframe boundaries, desktop tiles, folders, the wallpaper, the Trash, Media Library, Gutenberg, and the host OS drop layer. Payload type and destination policy stay explicit.
+You can drag supported items between desktop folders, the wallpaper, Trash, the Media Library, and some editor screens. You can also drop files from your computer. OpenStation will ask whether to put them in desktop storage or the Media Library.
 
-The OS-file-drop dialog can send a dropped file to Desktop storage or the Media Library. Media-to-editor insertion uses a same-origin bridge. Cross-origin iframes are an explicit non-goal.
+Dragging content into an editor works only with supported screens from the same WordPress site. External pages embedded from another origin are outside this integration.
 
-## Folder sharing
+## Share a folder
 
-Sharing uses invitations, ACL rows, per-recipient placements, Heartbeat delivery, capability checks, and optimistic concurrency where documented.
+Folder sharing uses invitations. A recipient gets their own placement for the shared folder and can leave it later.
 
-The core rules are:
+The important rules are:
 
-- visibility does not imply write access;
-- path is presentation, not identity;
-- recipients can leave a shared folder;
-- re-sharing is blocked in the first version;
-- single-file shares use the same target model;
-- write collaboration is enforced on every mutation, not only hidden in the UI.
+- seeing a folder does not always mean you can edit it;
+- moving a shared folder on your desktop does not change its identity or everyone else's layout;
+- a recipient cannot share the folder onward in the current version;
+- individual files use the same sharing model;
+- permissions are checked when a change is made, not only when buttons are displayed.
 
-See [Folder sharing](../repo/folder-sharing.md) for the capability matrix, REST routes, conflict behavior, and hooks.
+For the exact permission matrix and conflict behavior, see the builder and administrator reference: [Folder sharing](../repo/folder-sharing.md).
 
 ## Presence and live updates
 
-Presence (`online`, `inactive`, `offline`) is framework-level, not owned by a chat feature. Content changes, file invitations, games, notes, and other surfaces can ride the shared Heartbeat bus. Faster plugins may apply presence batches from SSE or WebSocket transport without replacing the framework store.
+OpenStation can show another user as `online`, `inactive`, or `offline` and deliver changes while the desktop is open. File invitations, content updates, games, notes, and extensions can use the same update channel.
+
+Presence is a recent activity signal. It should not be treated as proof that someone is reading a particular screen or available to respond.

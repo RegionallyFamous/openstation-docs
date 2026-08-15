@@ -1,53 +1,51 @@
-# Caveats, sharp edges, and honest labels
+# Limits and things to know
 
-OpenStation is broad and fast-moving. The codebase is unusually good at writing down its traps; this chapter puts the biggest ones in one place.
+OpenStation covers a lot of WordPress admin, and some parts are still experimental. This page collects the limits most likely to affect day-to-day use or a deployment decision.
 
-## Compatibility identifiers are frozen
+## It is designed for a desktop-sized screen
 
-Stored options, user meta, custom tables, upload directories, cron hooks, REST namespaces, query vars, icon IDs, and web-storage keys still contain `desktop_mode` or `desktop-mode`. Renaming them without a migration makes existing data appear to vanish.
+The current interface is desktop-first. A phone experience and a fuller tablet layout remain future work. Some screens may fit on a small display, but the desktop window behavior is not promised there.
 
-The plugin name is OpenStation. The storage keys are archaeological infrastructure. Both statements can be true.
+## Settings use the most recent save
 
-## Stable is not experimental
+Preferences can follow your account across devices. If two browser sessions change the same setting at the same time, there is no conflict screen. The most recent save wins.
 
-The references label every surface. Stable signatures should not change incompatibly. Experimental APIs can move. Planned hooks may be documented but not fired. Historical RFCs explain design reasoning but point to shipped docs when their proposed signature differs.
+## Some extensions need a reload
 
-## Mobile and tablet are not the desktop
+Most OpenStation items refresh after a plugin is activated. Command palettes are currently registered in JavaScript, so a newly activated palette extension may need a full page reload before it appears.
 
-The current product is desktop-first. A phone OS and richer tablet hybrid remain future work. Do not promise desktop window behavior on a small screen because a CSS breakpoint technically rendered something.
+## External pages have limited integration
 
-## Cross-origin content is outside the bridge
+The window bridge, navigation checks, drag and drop, and window identity are built for admin pages from the same WordPress site. A page from another origin needs its own integration and may open outside the desktop.
 
-Iframe messaging, navigation validation, drag/drop, window identity, and connections assume same-origin admin content. External pages need a dedicated integration or top-frame handoff.
+## Optional assistant features can send site content to a provider
 
-## Preference conflicts are last-write-wins
+The assistant is experimental and off by default. It works only after a compatible provider is configured and the current user enables it.
 
-Preferences sync across devices, but there is no revision token or merge UI for two sessions changing the same field simultaneously.
+When used, a request can include your prompt, conversation history, tool descriptions, and relevant excerpts from posts, pages, or comments. That information is sent to the selected provider. Review the provider's data terms, site permissions, and available tools before enabling the feature. Ability descriptions marked read-only are part of the permission boundary and should be treated accordingly.
 
-## Palettes do not fully live-refresh
+OpenStation itself does not require an assistant or an external model provider. See [Optional assistant features](./optional-ai.md) for the user-facing details.
 
-Most server-backed registries reconcile after plugin activation. Palettes are still registered only in JavaScript, so a newly activated palette plugin may need a full reload.
+## Uploaded-file storage is experimental
 
-## Native windows share the shell's realm
+Desktop shortcuts do not own the item they point to. Uploaded files do contain real stored bytes. Deleting an owner's final placement permanently removes the file and its related shares.
 
-Native content has direct DOM access and no iframe sandbox. Treat it like any other trusted plugin script. Capability checks stay server-side, nonces remain the plugin's responsibility, and cleanup is mandatory.
+On nginx, the server administrator must explicitly protect the upload directory. See [Files, folders, and sharing](./files-and-collaboration.md) before putting important files there.
 
-## Theme packages are code-adjacent input
+## Desktop themes need careful review
 
-Desktop-theme manifests are validated, values are restricted, assets are capped, and compiled CSS is scoped. Still, theme authors should test every semantic slot, contrast, control state, focus indicator, minimum window, fallback, and font. The Legacy theme is deliberately frozen and should not track current defaults.
+Theme packages are validated and their assets are limited, but they still affect the whole interface. Test contrast, focus indicators, controls, small windows, fallbacks, icons, and fonts before making a theme available to others.
 
-## AI can transmit site content
+The **Desktop Mode (Legacy)** theme is intentionally frozen. It will not follow every current default.
 
-When configured, an AI turn can send prompts, conversation history, tool metadata, and matching post/page/comment excerpts to the selected provider. The agents feature is experimental and off by default. Read-only ability metadata is a security boundary.
+## phpMyAdmin is for local environments
 
-## Real files are experimental
+The bundled phpMyAdmin extension is intended for WordPress installations whose environment type is `local`. The shortcut's permission check does not protect the underlying phpMyAdmin address. Do not expose it on a public site.
 
-Reference placements do not own their target. Uploaded bytes do. Purging an owner's final real-file placement deletes the stored file and related shares. nginx needs explicit protection for the upload directory.
+## Notes for builders
 
-## phpMyAdmin means local
+Several old identifiers containing `desktop_mode` or `desktop-mode` are preserved for compatibility. This includes saved options, user metadata, tables, upload directories, REST routes, scheduled hooks, and browser storage keys. Renaming one without a migration can make existing data appear to vanish.
 
-The bundled phpMyAdmin extension is for environments whose WordPress environment type is `local`. The shortcut capability check does not protect its underlying URL. “But nobody will guess the path” is not an authentication strategy.
+The reference documentation marks APIs as stable, experimental, planned, or historical. Check that label before depending on a surface. Native windows run in the shell's page rather than an iframe sandbox, so they should be treated as trusted plugin code. Server-side capability checks and nonces are still required, and native windows must clean up their listeners and other resources when they close.
 
-## The full PHP suite needs Docker
-
-Vitest and the TypeScript build run locally. PHPUnit, PHPCS, Plugin Check, and the isolated WordPress environments depend on `wp-env` and a running Docker daemon. A green JS suite is not a substitute for those checks.
+PHPUnit, PHP coding standards, Plugin Check, and the isolated WordPress test environments require `wp-env` and a running Docker service. A passing JavaScript suite does not cover those checks. See [Testing and quality](./testing.md).

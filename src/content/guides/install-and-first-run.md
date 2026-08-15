@@ -1,46 +1,50 @@
 # Install and first run
 
-OpenStation requires WordPress **6.0 or newer** and PHP **7.4 or newer**. The packaged plugin does not require Node, Composer, or a build step. Those are contributor tools, not a ticket booth for ordinary users.
+You need WordPress **6.0 or newer** and PHP **7.4 or newer**. A normal installation does not require Node, Composer, or a build step.
 
-## Install the release
+## Install the plugin
 
 1. Download `openstation.zip` from the [latest GitHub release](https://github.com/WordPress/openstation/releases/latest/download/openstation.zip).
-2. In WordPress admin, open **Plugins → Add New → Upload Plugin**.
+2. In WordPress admin, go to **Plugins → Add New → Upload Plugin**.
 3. Upload the ZIP and activate **OpenStation**.
-4. Click the desktop icon at the right side of the admin bar.
+4. Click the desktop icon on the right side of the admin bar.
 
-The mode is stored per user. One administrator can use OpenStation while another stays in classic admin.
+OpenStation is enabled separately for each user. Turning it on for yourself does not change another person's admin layout.
 
-## The portal URL
+## Open it directly
 
-The canonical entry is:
+The main entry address is:
 
 ```text
 https://your-site.example/openstation/
 ```
 
-A same-origin visit to that URL signs in when needed, opts the current user into OpenStation by default, and restores the most useful saved destination. The old `/desktop-mode/` path is still accepted for compatibility, but new bookmarks and installed PWAs should use `/openstation/`.
+Open that address while signed in. If you are not signed in, WordPress will ask you to do so first. The portal enables OpenStation for your account and returns you to the most useful saved destination.
 
-Once enabled, plain `/wp-admin/` requests normally redirect through the portal so saved sessions and deep links behave consistently.
+Older bookmarks using `/desktop-mode/` still work, but use `/openstation/` for new bookmarks and installed web apps. Once OpenStation is enabled, visits to `/wp-admin/` usually pass through the portal so saved windows and deep links can be restored.
 
-## Your first five minutes
+## Get your bearings
 
-1. Click a dock item such as **Posts** or **Media**. The familiar admin screen opens inside a window.
-2. Drag the title bar. Resize from an edge. Use the title-bar controls to minimize, maximize, enter fullscreen, detach, or close.
-3. Open **System** in the dock to reach OpenStation Preferences.
-4. Pick an accent, wallpaper, dock placement, and dock size.
-5. Click **Overview** to see every window and create another Space.
+Try these in order:
 
-OpenStation saves window geometry, focus, state, desktop assignment, and native-window parameters. A reload should restore the working set without a flash of the default layout. When the viewport becomes smaller, coordinates are clamped so yesterday's ultrawide monitor does not exile today's window beyond the laptop horizon.
+1. Open **Posts** or **Media** from the dock. It opens in a window without replacing everything else on screen.
+2. Drag the title bar, resize the window, and try the minimize and maximize buttons.
+3. Open **System** from the dock to find OpenStation Preferences.
+4. Choose an accent, wallpaper, dock position, and dock size.
+5. Open **Overview** to see all your windows and create another Space.
 
-## Return to classic admin
+OpenStation remembers the size, position, state, and Space for each window. Reloading the page should restore your working set. If you move from a large monitor to a smaller one, saved windows are brought back within reach.
 
-Use **Exit OpenStation** in the dock or the desktop toggle in the admin bar. This changes only your user preference. Deactivating the plugin also restores normal wp-admin without a migration or Core repair step.
+## Go back to standard WordPress admin
 
-## Try before installing
+Choose **Exit OpenStation** from the dock, or use the desktop toggle in the admin bar. This changes your preference only. It does not change site content or anyone else's setup.
 
-The [live demo](https://openstation.me) builds a temporary WordPress in the browser. It installs nothing on your site and saves nothing after the sandbox closes. First boot takes roughly fifteen seconds.
+Deactivating the plugin also restores the regular WordPress admin. There is no content migration or repair step.
 
-## Development install
+## Try the demo first
 
-Contributors should follow [Contributing and local development](./contributing.md). The short version is Node 24, `npm install`, a full build, and either the repository's isolated `wp-env` stack or a WordPress checkout. Do not edit generated JavaScript under `assets/js/`; its TypeScript source lives under `src/`.
+The [live demo](https://openstation.me) starts a temporary WordPress site in your browser. It does not install anything on your own site, and the temporary site disappears when the sandbox closes. The first launch usually takes about fifteen seconds.
+
+## Building from source?
+
+Plugin contributors and extension authors should use [Contributing and local development](./contributing.md). That guide covers the development tools, test environments, and generated files. None of them are required for a regular plugin installation.

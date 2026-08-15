@@ -18,12 +18,11 @@ import {
 	Menu,
 	MonitorUp,
 	Search,
-	Sparkles,
 	TerminalSquare,
 	TestTube2,
 	X,
 } from 'lucide-react';
-import { docBySlug, docs, hrefFor, navSections, resolveMarkdownHref, type DocRecord } from './content';
+import { docBySlug, docs, hrefFor, navGroups, resolveMarkdownHref, type DocRecord } from './content';
 
 type Route = { page: 'home' } | { page: 'docs'; slug: string; anchor?: string };
 
@@ -43,7 +42,7 @@ function Logo() {
 function Header( { onSearch, onMenu }: { onSearch: () => void; onMenu: () => void } ) {
 	return (
 		<header className="site-header">
-			<a className="brand" href="#/" aria-label="OpenStation Field Manual home"><Logo /><span>OpenStation</span><em>docs</em></a>
+			<a className="brand" href="#/" aria-label="OpenStation documentation home"><Logo /><span>OpenStation</span><em>docs</em></a>
 			<button className="search-trigger" onClick={ onSearch }><Search size={ 16 }/><span>Search all docs</span><kbd>⌘ K</kbd></button>
 			<nav className="header-links" aria-label="Primary">
 				<a href="https://openstation.me" target="_blank">OpenStation.me <ExternalLink size={ 13 }/></a>
@@ -57,17 +56,26 @@ function Header( { onSearch, onMenu }: { onSearch: () => void; onMenu: () => voi
 function Sidebar( { current, open, onClose }: { current?: string; open: boolean; onClose: () => void } ) {
 	return (
 		<aside className={ `sidebar ${ open ? 'is-open' : '' }` }>
-			<div className="sidebar-head"><span>Manual index</span><button onClick={ onClose } aria-label="Close navigation"><X /></button></div>
-			<a className={ `nav-home ${ ! current ? 'active' : '' }` } href="#/" onClick={ onClose }><BookOpen size={ 16 }/> Start here</a>
-			{ navSections.map( ( section, index ) => (
-				<details key={ section.name } open={ index < 2 || section.docs.some( ( doc ) => doc.slug === current ) }>
-					<summary>{ section.name }<span>{ section.docs.length }</span><ChevronDown size={ 14 }/></summary>
-					<div className="nav-list">
-						{ section.docs.map( ( doc ) => <a key={ doc.slug } className={ doc.slug === current ? 'active' : '' } href={ hrefFor( doc.slug ) } onClick={ onClose }>{ doc.title }</a> ) }
-					</div>
-				</details>
-			) ) }
-			<div className="sidebar-foot"><span className="signal-dot" /> Audited against <code>a24da7c</code></div>
+			<div className="sidebar-head"><span>Browse the docs</span><button onClick={ onClose } aria-label="Close navigation"><X /></button></div>
+			<a className={ `nav-home ${ ! current ? 'active' : '' }` } href="#/" onClick={ onClose }><BookOpen size={ 16 }/> Documentation home</a>
+			{ navGroups.map( ( group ) => {
+				const groupIsActive = group.sections.some( ( section ) => section.docs.some( ( doc ) => doc.slug === current ) );
+				const AudienceIcon = group.audience === 'user' ? MonitorUp : Code2;
+				return (
+					<section className={ `audience-nav ${ group.audience } ${ groupIsActive ? 'active' : '' }` } key={ group.audience }>
+						<div className="audience-nav-head"><AudienceIcon size={ 17 }/><div><strong>{ group.name }</strong><span>{ group.description }</span></div></div>
+						{ group.sections.map( ( section, index ) => (
+							<details key={ section.name } open={ section.docs.some( ( doc ) => doc.slug === current ) || index === 0 }>
+								<summary>{ section.name }<span>{ section.docs.length }</span><ChevronDown size={ 14 }/></summary>
+								<div className="nav-list">
+									{ section.docs.map( ( doc ) => <a key={ doc.slug } className={ doc.slug === current ? 'active' : '' } href={ hrefFor( doc.slug ) } onClick={ onClose }>{ doc.title }</a> ) }
+								</div>
+							</details>
+						) ) }
+					</section>
+				);
+			} ) }
+			<div className="sidebar-foot"><span className="signal-dot" /> Checked against <code>a24da7c</code></div>
 		</aside>
 	);
 }
@@ -75,18 +83,18 @@ function Sidebar( { current, open, onClose }: { current?: string; open: boolean;
 function Home() {
 	const guide = ( slug: string ) => hrefFor( `guides/${ slug }` );
 	useEffect( () => {
-		document.title = 'OpenStation Field Manual';
+		document.title = 'OpenStation Docs';
 		window.scrollTo( 0, 0 );
 	}, [] );
 	return (
 		<main className="home">
 			<section className="hero grid-section">
-				<div className="eyebrow"><span className="signal-dot"/> Field manual · OpenStation 1.1.0</div>
-				<h1>The operating manual for your <span>WordPress operating system.</span></h1>
-				<p>From “where did my admin menu go?” to building native windows, themes, AI abilities, and cross-window protocols. All the knobs. None of the fog machine.</p>
+				<div className="eyebrow"><span className="signal-dot"/> OpenStation documentation · version 1.1.0</div>
+				<h1>Docs for the people who use OpenStation <span>and the people who build for it.</span></h1>
+				<p>If you're using OpenStation day to day, start with the product guides. If you're making something for it, the builder docs lead to setup, APIs, examples, and project internals.</p>
 				<div className="hero-actions">
-					<a className="button primary" href={ guide( 'install-and-first-run' ) }>Install & launch <ArrowRight size={ 17 }/></a>
-					<a className="button secondary" href={ guide( 'system-overview' ) }>Tour the architecture</a>
+					<a className="button primary" href={ guide( 'welcome' ) }>Use OpenStation <ArrowRight size={ 17 }/></a>
+					<a className="button secondary" href={ guide( 'system-overview' ) }>Build for OpenStation</a>
 				</div>
 				<div className="hero-proof" aria-label="Documentation audit results">
 					<div><strong>4,319</strong><span>JS tests passed</span></div>
@@ -96,38 +104,56 @@ function Home() {
 				</div>
 			</section>
 
-			<section className="home-section">
-				<div className="section-intro"><span>Choose your airlock</span><h2>Use it. Extend it. Understand it.</h2><p>Two tracks, one station, significantly fewer mysterious blinking lights.</p></div>
+			<section className="home-section audience-paths">
+				<div className="section-intro"><span>Choose a path</span><h2>What are you here to do?</h2><p>Start with the product guides if you run OpenStation. Choose the builder docs if you make plugins, themes, integrations, or contributions.</p></div>
 				<div className="path-grid">
-					<a className="path-card user" href={ guide( 'product-tour' ) }><MonitorUp/><div><span>For people using OpenStation</span><h3>Make wp-admin feel like yours</h3><p>Windows, Spaces, the dock, shortcuts, themes, files, widgets, Mio, and the emergency hatch back to classic admin.</p></div><ArrowRight/></a>
-					<a className="path-card developer" href={ hrefFor( 'repo/getting-started' ) }><Code2/><div><span>For plugin authors</span><h3>Build for the desktop</h3><p>Register native windows, commands, components, hooks, wallpapers, widgets, themes, files, and activity channels.</p></div><ArrowRight/></a>
+					<article className="path-card user">
+						<div className="path-card-title"><MonitorUp/><div><span>Product guides</span><h3>Use OpenStation</h3><p>Install it, learn the desktop, arrange your work, personalize it, and find help when something feels off.</p></div></div>
+						<nav className="path-links" aria-label="Use OpenStation shortcuts">
+							<a href={ guide( 'welcome' ) }>Start here <ArrowRight size={ 14 }/></a>
+							<a href={ guide( 'install-and-first-run' ) }>Install and first run</a>
+							<a href={ guide( 'product-tour' ) }>Take the product tour</a>
+							<a href={ guide( 'windows-and-spaces' ) }>Work with windows and Spaces</a>
+							<a href={ guide( 'troubleshooting' ) }>Troubleshoot a problem</a>
+						</nav>
+					</article>
+					<article className="path-card developer">
+						<div className="path-card-title"><Code2/><div><span>Builder docs</span><h3>Build for OpenStation</h3><p>Set up the repository, understand the architecture, register extensions, and work from tested examples.</p></div></div>
+						<nav className="path-links" aria-label="Build for OpenStation shortcuts">
+							<a href={ guide( 'system-overview' ) }>Builder overview <ArrowRight size={ 14 }/></a>
+							<a href={ hrefFor( 'repo/getting-started' ) }>Set up a development copy</a>
+							<a href={ hrefFor( 'repo/api-index' ) }>Browse the API index</a>
+							<a href={ hrefFor( 'repo/examples/README' ) }>Use an example</a>
+							<a href={ guide( 'contributing' ) }>Contribute to the project</a>
+						</nav>
+					</article>
 				</div>
 			</section>
 
 			<section className="home-section tour-strip">
-				<div className="section-intro"><span>Product tour</span><h2>Real WordPress. Real windows.</h2><p>Captured from the live Playground demo while exercising the product—not arranged by a mockup department with suspiciously perfect sample data.</p></div>
+				<div className="section-intro"><span>For people using OpenStation</span><h2>See how it changes wp-admin</h2><p>These screenshots come from the live WordPress Playground demo and show the product running with normal WordPress screens.</p></div>
 				<div className="screenshot-grid">
-					<figure className="shot shot-wide"><img src="./screenshots/openstation-multi-window.png" alt="Dashboard, Posts, and Media open as overlapping OpenStation windows"/><figcaption><strong>Every admin screen, still itself.</strong><span>Dashboard, Posts, and Media keep their WordPress behavior inside movable windows.</span></figcaption></figure>
-					<figure className="shot"><img src="./screenshots/openstation-spaces-overview.png" alt="OpenStation Spaces overview showing three windows"/><figcaption><strong>Overview without the archaeology.</strong><span>See every open window and switch virtual desktops.</span></figcaption></figure>
-					<figure className="shot"><img src="./screenshots/openstation-preferences.png" alt="OpenStation Preferences appearance panel"/><figcaption><strong>The knobs have labels.</strong><span>Appearance, themes, windows, apps, features, and components live in one native panel.</span></figcaption></figure>
+					<figure className="shot shot-wide"><img src="./screenshots/openstation-multi-window.png" alt="Dashboard, Posts, and Media open as overlapping OpenStation windows"/><figcaption><strong>WordPress screens in movable windows</strong><span>Dashboard, Posts, and Media keep their familiar WordPress behavior.</span></figcaption></figure>
+					<figure className="shot"><img src="./screenshots/openstation-spaces-overview.png" alt="OpenStation Spaces overview showing three windows"/><figcaption><strong>Windows and Spaces at a glance</strong><span>See what's open and switch between virtual desktops.</span></figcaption></figure>
+					<figure className="shot"><img src="./screenshots/openstation-preferences.png" alt="OpenStation Preferences appearance panel"/><figcaption><strong>Preferences in one place</strong><span>Manage appearance, themes, windows, apps, features, and components.</span></figcaption></figure>
 				</div>
-				<a className="text-link" href={ guide( 'product-tour' ) }>Take the guided tour <ArrowRight size={ 15 }/></a>
+				<a className="text-link" href={ guide( 'product-tour' ) }>Take the product tour <ArrowRight size={ 15 }/></a>
 			</section>
 
-			<section className="home-section feature-map">
-				<div className="section-intro"><span>Map of the station</span><h2>Big system. Useful map.</h2></div>
+			<section className="home-section feature-map builder-shortcuts">
+				<div className="section-intro"><span>For people building with OpenStation</span><h2>Get to the technical details quickly</h2><p>Begin with the system overview, then move into the reference or a working example.</p></div>
 				<div className="feature-cards">
-					<Feature icon={ Layers3 } title="Shell & windows" copy="Iframe and native windows, tabs, drag, resize, snap, fullscreen, detach, restore, and lifecycle events." href={ guide( 'windows-and-spaces' ) }/>
-					<Feature icon={ Boxes } title="Surfaces & registries" copy="Dock, taskbar, icons, widgets, wallpapers, themes, commands, palettes, games, settings tabs, and window chrome." href={ hrefFor( 'repo/api-index' ) }/>
-					<Feature icon={ Sparkles } title="AI & agents" copy="Optional Copilot, read-only abilities, user-backed agents, capability ceilings, persisted conversations, and explicit trust boundaries." href={ guide( 'ai-and-agents' ) }/>
-					<Feature icon={ TestTube2 } title="Quality & tests" copy="Vitest + jsdom, WordPress PHPUnit, PHPCS, TypeScript, full multi-bundle builds, and a real-browser editor-preview regression." href={ guide( 'testing' ) }/>
-					<Feature icon={ TerminalSquare } title="Setup & contribution" copy="Node 24, wp-env, isolated QA and test stacks, build targets, generated assets, package scripts, release checks, and PR rules." href={ guide( 'contributing' ) }/>
-					<Feature icon={ FileCode2 } title="Reference library" copy="Hundreds of stable and experimental PHP hooks, the typed wp.os API, bridge messages, recipes, migrations, algorithms, and caveats." href={ hrefFor( 'repo/javascript-reference' ) }/>
+					<Feature icon={ Layers3 } title="Architecture" copy="Learn how the shell, iframe and native windows, registries, bridges, persistence, and lifecycle fit together." href={ guide( 'system-overview' ) }/>
+					<Feature icon={ Boxes } title="APIs and hooks" copy="Find the JavaScript API, PHP hooks, components, bridge messages, window lifecycle, and extension points." href={ hrefFor( 'repo/api-index' ) }/>
+					<Feature icon={ FileCode2 } title="Examples and recipes" copy="Start from focused examples for windows, dock items, files, actions, settings, themes, widgets, and integrations." href={ hrefFor( 'repo/examples/README' ) }/>
+					<Feature icon={ TestTube2 } title="Testing" copy="Run Vitest, WordPress PHPUnit, PHPCS, TypeScript checks, production builds, and the browser regression flow." href={ guide( 'testing' ) }/>
+					<Feature icon={ TerminalSquare } title="Contributing" copy="Set up the project, work with generated assets, follow repository conventions, and prepare a pull request." href={ guide( 'contributing' ) }/>
+					<Feature icon={ Code2 } title="JavaScript reference" copy="Look up the typed wp.os surface, window methods, registries, events, and compatibility details." href={ hrefFor( 'repo/javascript-reference' ) }/>
 				</div>
 			</section>
 
 			<section className="home-section status-panel">
-				<div><span className="eyebrow">Evidence, not vibes</span><h2>What was actually checked</h2><p>Repository commit <code>a24da7c0b0d</code>, captured August 15, 2026. Source and docs were inspected broadly, the build pipeline ran end to end, and the live product was exercised in WordPress Playground.</p></div>
+				<div><span className="eyebrow">Documentation checks</span><h2>How these docs were verified</h2><p>They cover repository commit <code>a24da7c0b0d</code>, reviewed August 15, 2026. We inspected the source and tests, ran the build pipeline, and worked through the live product in WordPress Playground.</p></div>
 				<ul>
 					<li><Check/> 346 Vitest files / 4,319 tests passed</li>
 					<li><Check/> 2,196 PHPUnit tests / 6,955 assertions passed</li>
@@ -137,14 +163,14 @@ function Home() {
 				</ul>
 			</section>
 
-			<section className="final-cta grid-section"><Logo/><h2>Dock your wp-admin.<br/><span>Keep the manual nearby.</span></h2><div><a className="button primary" href={ guide( 'install-and-first-run' ) }>Start with the plugin</a><a className="button secondary" href="https://github.com/WordPress/openstation" target="_blank">Read the source <ExternalLink size={ 15 }/></a></div></section>
-			<footer><span>OpenStation Field Manual · Source-backed, Spacefast-ready.</span><span>Built with Geist, starlight, and a healthy respect for <code>desktop_mode_*</code>.</span></footer>
+			<section className="final-cta grid-section"><Logo/><h2>Ready to get started?</h2><p>Open the product guide or head to the builder docs.</p><div><a className="button primary" href={ guide( 'welcome' ) }>Use OpenStation</a><a className="button secondary" href={ guide( 'system-overview' ) }>Build for OpenStation <ArrowRight size={ 15 }/></a></div></section>
+			<footer><span>OpenStation documentation · Updated for version 1.1.0.</span><a href="https://github.com/RegionallyFamous/openstation-docs" target="_blank">Improve these docs <ExternalLink size={ 12 }/></a></footer>
 		</main>
 	);
 }
 
 function Feature( { icon: Icon, title, copy, href }: { icon: typeof Layers3; title: string; copy: string; href: string } ) {
-	return <a className="feature-card" href={ href }><Icon/><h3>{ title }</h3><p>{ copy }</p><span>Open chapter <ArrowRight size={ 14 }/></span></a>;
+	return <a className="feature-card" href={ href }><Icon/><h3>{ title }</h3><p>{ copy }</p><span>Read more <ArrowRight size={ 14 }/></span></a>;
 }
 
 function sourceUrlFor( slug: string ) {
@@ -158,7 +184,7 @@ function sourceUrlFor( slug: string ) {
 
 function DocPage( { doc, anchor }: { doc: DocRecord; anchor?: string } ) {
 	useEffect( () => {
-		document.title = `${ doc.title } · OpenStation Field Manual`;
+		document.title = `${ doc.title } · OpenStation Docs`;
 		window.requestAnimationFrame( () => {
 			if ( anchor ) document.getElementById( decodeURIComponent( anchor ) )?.scrollIntoView();
 			else window.scrollTo( 0, 0 );
@@ -168,7 +194,7 @@ function DocPage( { doc, anchor }: { doc: DocRecord; anchor?: string } ) {
 	return (
 		<main className="doc-shell">
 			<article className="doc-article">
-				<div className="doc-meta"><span>{ doc.section }</span><span>OpenStation 1.1.0</span>{ doc.kind !== 'guide' && <a href={ sourceUrlFor( doc.slug ) } target="_blank">View source <ExternalLink size={ 12 }/></a> }</div>
+				<div className={ `doc-meta ${ doc.audience }` }><span>{ doc.audience === 'user' ? 'Use OpenStation' : 'Build for OpenStation' }</span><span>{ doc.section }</span><span>Version 1.1.0</span>{ doc.kind !== 'guide' && <a href={ sourceUrlFor( doc.slug ) } target="_blank">View source <ExternalLink size={ 12 }/></a> }</div>
 				<ReactMarkdown
 					remarkPlugins={ [ remarkGfm ] }
 					rehypePlugins={ [ rehypeSlug, [ rehypeAutolinkHeadings, { behavior: 'wrap' } ] ] }
@@ -182,7 +208,7 @@ function DocPage( { doc, anchor }: { doc: DocRecord; anchor?: string } ) {
 						pre: ( { children } ) => <CodeBlock>{ children }</CodeBlock>,
 					} }
 				>{ doc.content }</ReactMarkdown>
-				<div className="doc-end"><span className="signal-dot"/><strong>End of line.</strong><span>No windows were minimized in the making of this chapter.</span></div>
+				<div className="doc-end"><span className="signal-dot"/><strong>That's the end of this page.</strong><a href="#/">Back to the documentation home</a></div>
 			</article>
 			{ doc.headings.length > 2 && <nav className="toc" aria-label="On this page"><strong>On this page</strong>{ doc.headings.slice( 0, 14 ).map( ( heading ) => <a className={ heading.depth === 3 ? 'nested' : '' } href={ hrefFor( doc.slug, `#${ heading.id }` ) } key={ heading.id }>{ heading.text }</a> ) }</nav> }
 		</main>
@@ -214,7 +240,7 @@ function SearchPalette( { open, onClose }: { open: boolean; onClose: () => void 
 		} ).filter( ( item ) => item.score > 0 ).sort( ( a, b ) => b.score - a.score ).slice( 0, 12 ).map( ( item ) => item.doc );
 	}, [ query ] );
 	if ( ! open ) return null;
-	return <div className="search-backdrop" onMouseDown={ onClose }><section className="search-palette" role="dialog" aria-modal="true" aria-label="Search documentation" onMouseDown={ ( event ) => event.stopPropagation() }><div className="search-input"><Search/><input ref={ inputRef } value={ query } onChange={ ( event ) => setQuery( event.target.value ) } placeholder="Try “register window”, “Mio”, or “why is desktop_mode still here?”"/><button onClick={ onClose }><X/></button></div><div className="search-results">{ results.length ? results.map( ( doc ) => <a key={ doc.slug } href={ hrefFor( doc.slug ) } onClick={ onClose }><span>{ doc.section }</span><strong>{ doc.title }</strong><p>{ doc.description }</p></a> ) : <div className="no-results"><Command/><strong>No signal found.</strong><span>Try fewer words. The station is large but not psychic.</span></div> }</div></section></div>;
+	return <div className="search-backdrop" onMouseDown={ onClose }><section className="search-palette" role="dialog" aria-modal="true" aria-label="Search documentation" onMouseDown={ ( event ) => event.stopPropagation() }><div className="search-input"><Search/><input ref={ inputRef } value={ query } onChange={ ( event ) => setQuery( event.target.value ) } placeholder="Search windows, themes, APIs, troubleshooting…"/><button onClick={ onClose } aria-label="Close search"><X/></button></div><div className="search-results">{ results.length ? results.map( ( doc ) => <a key={ doc.slug } href={ hrefFor( doc.slug ) } onClick={ onClose }><span>{ doc.audience === 'user' ? 'Use OpenStation' : 'Build for OpenStation' } · { doc.section }</span><strong>{ doc.title }</strong><p>{ doc.description }</p></a> ) : <div className="no-results"><Command/><strong>No results found</strong><span>Try a shorter or more general search.</span></div> }</div></section></div>;
 }
 
 export function App() {
@@ -232,5 +258,5 @@ export function App() {
 		return () => { window.removeEventListener( 'hashchange', update ); window.removeEventListener( 'keydown', keys ); };
 	}, [] );
 	const doc = route.page === 'docs' ? docBySlug.get( route.slug ) : undefined;
-	return <><Header onSearch={ () => setSearchOpen( true ) } onMenu={ () => setNavOpen( true ) }/><div className="app-layout"><Sidebar current={ doc?.slug } open={ navOpen } onClose={ () => setNavOpen( false ) }/><div className={ `content-area ${ route.page === 'home' ? 'is-home' : '' }` }>{ route.page === 'home' ? <Home/> : doc ? <DocPage doc={ doc } anchor={ route.anchor }/> : <main className="not-found"><span>404 · Wrong platform</span><h1>This train does not stop here.</h1><p>The page may have moved, or the slug took an unscheduled virtual desktop.</p><a className="button primary" href="#/">Return to the manual</a></main> }</div></div><SearchPalette open={ searchOpen } onClose={ () => setSearchOpen( false ) }/></>;
+	return <><Header onSearch={ () => setSearchOpen( true ) } onMenu={ () => setNavOpen( true ) }/><div className="app-layout"><Sidebar current={ doc?.slug } open={ navOpen } onClose={ () => setNavOpen( false ) }/><div className={ `content-area ${ route.page === 'home' ? 'is-home' : '' }` }>{ route.page === 'home' ? <Home/> : doc ? <DocPage doc={ doc } anchor={ route.anchor }/> : <main className="not-found"><span>404</span><h1>We couldn't find that page.</h1><p>It may have moved or the address may be incomplete.</p><a className="button primary" href="#/">Go to the documentation home</a></main> }</div></div><SearchPalette open={ searchOpen } onClose={ () => setSearchOpen( false ) }/></>;
 }

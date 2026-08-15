@@ -1,8 +1,8 @@
-# System overview
+# How OpenStation fits together
 
-OpenStation is a WordPress plugin with a PHP registration and persistence layer, a multi-bundle TypeScript shell, two window rendering paths, and a typed bridge between the shell and existing admin pages.
+Here is the shortest useful mental model: OpenStation is a WordPress plugin with PHP registration and persistence, a multi-bundle TypeScript shell, two ways to render windows, and a typed bridge that connects the shell to existing WordPress admin pages.
 
-## Request-to-screen flow
+## From a WordPress request to the desktop
 
 ```text
 WordPress request
@@ -14,43 +14,45 @@ WordPress request
   → iframe bridge or native render callback
 ```
 
-Most feature modules load on normal requests because REST routes, content-change recording, and third-party registration can be needed outside wp-admin. The heavy admin-rendering layer is skipped on unambiguous frontend page views.
+Most feature modules load on normal requests. REST routes, content-change recording, and third-party registrations may be needed outside `wp-admin`, so they cannot be limited to the desktop request. OpenStation does skip the heavier admin-rendering layer on unambiguous front-end page views.
 
-## The shell
+## The TypeScript shell
 
-`src/desktop.ts` is the boot orchestrator; public API assembly has been extracted into the API facade. The source tree separates boot, protocol, UI, window system, layout, features, registries, and independent bundle entries. Vite produces development and minified IIFE bundles under `assets/js/`.
+`src/desktop.ts` coordinates boot. Public API assembly lives in a separate API facade, and the rest of `src/` is divided into boot, protocol, UI, window system, layout, features, registries, and independent bundle entries.
 
-Those files are generated output. The source of truth is TypeScript under `src/`.
+Vite compiles development and minified IIFE bundles into `assets/js/`. Those bundles are generated files. Make changes in the TypeScript source under `src/`, then rebuild.
 
-## Two window paths
+## The two window paths
 
-### Iframe windows
+### Existing admin pages use iframes
 
-Existing admin screens load with `openstation_chromeless=1`. PHP removes ordinary admin chrome, while the standalone iframe bridge coordinates identity, titles, focus, navigation, external links, Screen Options, Help, unsaved changes, autosave, loading, errors, networks, drag/drop, notifications, and cross-window channels.
+OpenStation loads an existing WordPress admin screen with `openstation_chromeless=1`. PHP removes the standard admin chrome. The standalone iframe bridge then coordinates identity, titles, focus, navigation, external links, Screen Options, Help, unsaved changes, autosave, loading, errors, networks, drag and drop, notifications, and cross-window channels.
 
-The iframe is same-origin. Cross-origin iframes cannot participate in the bridge.
+This bridge depends on same-origin access. A cross-origin iframe cannot participate.
 
-### Native windows
+### Native windows render in the shell
 
-Native windows render directly in the parent DOM from a PHP template plus a JavaScript render callback. The shell passes a DOM container and lifecycle context; it does not require React, Vue, Svelte, or Lit. Plugins may mount any framework and must return cleanup.
+A native window renders directly into the parent document from a PHP template and a JavaScript render callback. The shell supplies a DOM container and lifecycle context. Your extension can mount React, Vue, Svelte, Lit, another framework, or plain DOM code. Return a cleanup function so the shell can unmount it correctly.
 
 ## Registries and live refresh
 
-PHP registrations become a server payload. Some surfaces are metadata-only; others carry a script URL that publishes the complete definition when loaded. Games deliberately defer their script until first play. Desktop themes carry compiled data and no script. The shell diffs each registry and notifies subscribers.
+PHP registrations become a server payload consumed by the shell. Some registrations contain only metadata. Others provide a script URL; when the shell loads that script, it publishes the complete client-side definition.
 
-## State and persistence
+Games defer their script until the first play. Desktop themes contain compiled data and do not need a script. When registrations change, the shell diffs each registry and notifies its subscribers.
 
-- **OS settings:** user meta, REST-synced, browser cache for boot speed.
-- **Window session:** full stack, geometry, state, focus, desktop assignment, and native params.
-- **Desktop files:** custom tables plus protected upload storage for real bytes.
-- **Games:** score and challenge tables; playtime in user meta.
+## Where state lives
+
+- **OS settings:** user meta, synchronized through REST and cached in the browser for a faster boot.
+- **Window session:** the full window stack, geometry, state, focus, desktop assignment, and native parameters.
+- **Desktop files:** custom tables plus protected upload storage for the file bytes.
+- **Games:** score and challenge tables, with playtime kept in user meta.
 - **Notes:** a private/published custom post type with owner-scoped operations and optimistic concurrency.
-- **Agents:** real user identities plus metadata and conversation records.
+- **Agents:** real WordPress user identities plus agent metadata and conversation records.
 
-Stable storage names still use `desktop_mode_*`. They are frozen compatibility values, not an incomplete rename.
+You will still encounter storage names beginning with `desktop_mode_*`. These names are frozen for compatibility. Do not rename them without a migration.
 
-## Public surface
+## The public surface
 
-The platform exposes PHP registration functions and hooks, `wp.os.*`, CustomEvents, a hook bus, activity channels, Heartbeat contributions, and a postMessage bridge. Public status is marked **Stable**, **Experimental**, **Planned**, or historical in the source docs.
+Extensions can use PHP registration functions and hooks, `wp.os.*`, DOM `CustomEvent`s, the hook bus, activity channels, Heartbeat contributions, and the `postMessage` bridge. Each public API is labeled **Stable**, **Experimental**, **Planned**, or historical in the source documentation.
 
-Read the full [Architecture](../repo/architecture.md), [API index](../repo/api-index.md), [Hooks](../repo/hooks-reference.md), [JavaScript reference](../repo/javascript-reference.md), and [Bridge protocol](../repo/bridge-protocol.md).
+For the detailed contracts, continue with [Architecture](../repo/architecture.md), the [API index](../repo/api-index.md), [Hooks](../repo/hooks-reference.md), the [JavaScript reference](../repo/javascript-reference.md), and the [Bridge protocol](../repo/bridge-protocol.md).

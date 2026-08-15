@@ -1,10 +1,10 @@
-# Testing and quality
+# Test OpenStation changes
 
-OpenStation uses several independent gates because no single test environment can prove PHP registration, WordPress permissions, DOM behavior, build output, CSS contracts, browser timing, and packaging at once.
+OpenStation has several test gates because its behavior crosses PHP, WordPress permissions, TypeScript, the DOM, CSS, browser timing, build output, and plugin packaging. Choose the test that exercises the boundary you changed, then run the full set before you ship.
 
-## Audit result
+## Results from this documentation audit
 
-This documentation audit used commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` on August 15, 2026.
+These results were recorded against commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` on August 15, 2026.
 
 | Check | Result | Evidence |
 |---|---:|---|
@@ -17,17 +17,23 @@ This documentation audit used commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` 
 | PHPCS | Passed | 208 PHP files, errors-only CI profile |
 | Plugin Check | Not run | separate QA environment; not part of the repository's required test script |
 
-The current published product behavior was observed separately in WordPress Playground. The demo can trail repository trunk, so screenshots prove the documented interaction model rather than every unreleased pixel.
+We also walked through the currently published product in WordPress Playground. The public demo can trail the repository trunk, so its screenshots confirm the interaction model. They should not be used as pixel-level evidence for unreleased changes.
 
-## Vitest
+## JavaScript and DOM behavior with Vitest
 
-`npm run test:js` runs jsdom tests against real modules under `src/`, not a fake shell implementation. Test files live in both `tests/vitest/` and component folders under `src/**/*.test.ts`. Each file gets an isolated module graph so registry state does not leak between suites.
+Run the JavaScript suite with:
 
-The suite covers windowing, registries, components, accessibility mechanics, brand tokens, theme reachability, bridge protocols, drag/drop, files, games, AI, agents, PWA, settings, live refresh, persistence, and numerous regression contracts.
+```bash
+npm run test:js
+```
 
-## PHPUnit
+Vitest uses jsdom and imports the real modules under `src/`. Test files live in `tests/vitest/` and beside components as `src/**/*.test.ts`. Every test file receives an isolated module graph, which prevents registry state from leaking between suites.
 
-PHPUnit runs inside a dedicated `wp-env` instance on port 8891. It boots WordPress's test library, activates OpenStation, and forces the opt-in Games and Agents modules on so their tests are present. The QA stack on port 8890 is a separate database and container set.
+The suite covers windowing, registries, components, accessibility mechanics, brand tokens, theme reachability, bridge protocols, drag and drop, files, games, AI, agents, PWA behavior, settings, live refresh, persistence, and regression contracts.
+
+## WordPress behavior with PHPUnit
+
+PHPUnit runs in a dedicated `wp-env` site on port 8891. It boots the WordPress test library, activates OpenStation, and forces the opt-in Games and Agents modules on so their tests are included. The QA site on port 8890 uses a separate database and set of containers.
 
 ```bash
 npm run env:start:tests
@@ -35,35 +41,37 @@ npm run test:php
 npm run test:php -- --filter='Tests_OpenStation_Render'
 ```
 
-### Docker Desktop ownership caveat
+### Docker Desktop file ownership
 
-During this audit, `wp-env` 11.7.0 generated `wp-config.php` as `root:root` inside Docker Desktop while its CLI container ran as the mapped host user. `npm run env:start:tests` therefore reached a healthy WordPress + MariaDB stack, then failed while trying to rewrite that file. The suite was validated in the same generated wp-env containers by running the setup command as container root and then invoking the repository's unchanged PHPUnit binary and configuration.
+During this audit, `wp-env` 11.7.0 created `wp-config.php` as `root:root` inside Docker Desktop, while the CLI container ran as the mapped host user. `npm run env:start:tests` brought up a healthy WordPress and MariaDB stack, then failed when it tried to rewrite that file. We completed the audit in the same generated containers by running the setup command as container root, then calling the repository's unchanged PHPUnit binary with its unchanged configuration.
 
-If you see `wp-config.php is not writable`, confirm the ownership inside the CLI container before destroying anything. This is a local mount/ownership failure, not a failed OpenStation assertion. A clean test run may also end with an `Undefined array key "REQUEST_URI"` warning from WordPress Core's cron bootstrap; the audited suite still completed successfully with no OpenStation test failures.
+If you see `wp-config.php is not writable`, inspect the file's ownership inside the CLI container before removing the environment. This error comes from the local mount and ownership setup; it does not mean an OpenStation assertion failed.
 
-## Lint and type checks
+A successful run may also finish with an `Undefined array key "REQUEST_URI"` warning from WordPress Core's cron bootstrap. The audited suite completed with that warning and had no OpenStation test failures.
+
+## Linting and type checks
 
 - `npm run lint` checks TypeScript source.
 - `npm run typecheck` checks source and test types without emitting files.
-- `npm run lint:php` runs PHPCS errors-only inside the test environment.
-- `npm run lint:php:all` includes advisory warnings.
+- `npm run lint:php` runs the errors-only PHPCS profile inside the test environment.
+- `npm run lint:php:all` includes advisory PHPCS warnings.
 - `npm run check:plugin` runs WordPress Plugin Check against the live QA environment.
 
-Tests under `tests/vitest/` are not included in ESLint's project; typecheck and Vitest own them.
+ESLint's project does not include the files under `tests/vitest/`. Those files are covered by typecheck and Vitest.
 
-## Production build
+## Build every shipping bundle
 
-The top-level build copies the pinned PixiJS vendor bundle and produces development and minified output for the desktop shell, bridges, native windows, settings, overlays, window system, wallpapers, Mio, games, widgets, agents, and service worker.
+The top-level build copies the pinned PixiJS vendor bundle, then creates development and minified output for the desktop shell, bridges, native windows, settings, overlays, window system, wallpapers, Mio, games, widgets, agents, and the service worker.
 
-Always run the full build after repository changes, including PHP-only changes. Never hand-edit generated JavaScript under `assets/js/`.
+Run the full build after every repository change, including a PHP-only change. JavaScript under `assets/js/` is generated; do not edit it by hand.
 
-## Real-browser regression
+## Use a real browser for browser timing
 
-`tests/e2e/editor-preview/preview-regression.mjs` uses Puppeteer, real WordPress autosave, and TinyMCE to prove two directions:
+`tests/e2e/editor-preview/preview-regression.mjs` runs with Puppeteer, real WordPress autosave, and TinyMCE. It checks both sides of one regression:
 
-- opening preview with nothing to save must not refresh the companion;
-- opening preview after a real edit must refresh it.
+- opening Preview when there is nothing to save must leave the companion window alone;
+- opening Preview after a real edit must refresh the companion window.
 
-The test exists because jsdom stubs twice allowed a plausible but ineffective fix. A regression test that cannot catch the original bug is a motivational poster with an exit code.
+This test was added after jsdom stubs allowed two fixes that looked reasonable but did not work in WordPress. When the bug depends on browser timing or WordPress's own JavaScript, keep the regression test at that same boundary.
 
-See [Development](../repo/DEVELOPMENT.md) for the full matrix and [the regression README](../repo/editor-preview-regression.md) for its environment.
+See [Development](../repo/DEVELOPMENT.md) for the complete test matrix and [the regression README](../repo/editor-preview-regression.md) for that test's environment.

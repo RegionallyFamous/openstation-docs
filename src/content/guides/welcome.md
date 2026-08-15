@@ -1,33 +1,36 @@
-# Welcome aboard
+# Welcome to OpenStation
 
-OpenStation turns WordPress admin into a desktop workspace: admin screens become movable windows, the admin menu becomes a dock, and virtual desktops—called **Spaces**—let you separate writing, moderation, maintenance, and whatever else your Tuesday has become.
+OpenStation gives WordPress admin a desktop layout. Admin screens open in movable windows, the menu becomes a dock, and **Spaces** let you keep different kinds of work apart.
 
-It is a WordPress plugin, not a replacement CMS, theme, Core fork, or elaborate wallpaper wearing a fake mustache. The underlying admin screens still run WordPress. OpenStation changes how those screens are arranged and connected.
+WordPress is still WordPress underneath it all. Your posts, settings, plugins, and permissions keep working as they did before. OpenStation changes how the admin screens are arranged and how you move between them.
 
-## Pick a track
+## Here to use OpenStation?
 
-### I use WordPress
+Start with [Install and first run](./install-and-first-run.md), then take the [product tour](./product-tour.md). After that, the user guide covers:
 
-Start with [Install and first run](./install-and-first-run.md), then take the [product tour](./product-tour.md). The daily-use chapters cover windows, Spaces, the dock, appearance, files, sharing, AI, extensions, and recovery.
+- [windows, the dock, and Spaces](./windows-and-spaces.md);
+- [appearance and personal settings](./personalize.md);
+- [files, folders, and sharing](./files-and-collaboration.md);
+- [optional assistant features](./optional-ai.md);
+- [known limitations](./caveats.md);
+- [troubleshooting](./troubleshooting.md).
 
-### I build WordPress plugins
+You do not need Node, Composer, or API knowledge to use the plugin.
 
-Read the repository's [Getting Started](../repo/getting-started.md) guide, then use the [API index](../repo/api-index.md) as your map. The most important habits are simple:
+## Here to make something for OpenStation?
 
-- use `wp.os.fetch()` for HTTP calls so activity reaches the correct window;
-- use `wp.os.confirm()` instead of browser dialogs;
-- prefer the `<os-*>` component kit over raw controls;
-- treat `wp.os.*` and `openstation_*` as public contracts, not convenient globals to improvise around;
-- clean up listeners and resources when a native window closes.
+The builder documentation is a separate track. Begin with the repository's [Getting Started](../repo/getting-started.md) guide and keep the [API index](../repo/api-index.md) nearby. It covers window integrations, components, events, themes, extensions, and the compatibility rules that plugin authors need.
 
-## What this manual covers
+If you came here to get work done in WordPress, you can safely leave those tabs unopened.
 
-This site combines a user-oriented field guide with the complete developer documentation from the repository: architecture, hooks, JavaScript APIs, bridge messages, desktop themes, files, sharing, components, PWA behavior, migration notes, and more than sixty copy-ready recipes.
+## A few reassuring details
 
-The audit used repository commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` (OpenStation `1.1.0`) on August 15, 2026. The full TypeScript build, ESLint, typecheck, all 4,319 Vitest tests, 2,196 PHPUnit tests, and the errors-only PHP coding-standard gate passed. Product flows were checked in the live WordPress Playground demo. Exact results and the Docker Desktop setup caveat are recorded in [Testing and quality](./testing.md).
+OpenStation is enabled per user. One person on a site can use it while another stays in the standard WordPress admin. You can leave through **Exit OpenStation**, and deactivating the plugin returns the site to its normal admin interface.
 
-## The promise
+Your content remains in WordPress. It is not stored in the window layout, so moving or closing a window does not move or delete the post, page, or setting inside it.
 
-OpenStation is opt-in per user. Classic admin remains available, and deactivating the plugin returns WordPress to its normal admin experience. There are no WordPress Core patches. Your content does not live inside the window manager; it lives where WordPress already keeps it.
+## How this guide was checked
 
-That last sentence is worth remembering when the desktop looks dramatic. The station may glow. The database remains a database.
+This documentation was reviewed against OpenStation `1.1.0` at repository commit `a24da7c0b0d7be0d26ff29b8d525a05dd97dc77a` on August 15, 2026. The build, type checks, lint checks, 4,319 JavaScript tests, and 2,196 PHP tests passed. The screenshots come from hands-on checks in the live WordPress Playground demo.
+
+The published demo can lag behind the repository, so a button may move before its screenshot catches up. Exact results are in [Testing and quality](./testing.md).
